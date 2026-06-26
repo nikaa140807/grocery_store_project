@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <style>
+        /* Верхняя полоска (навбар) */
+        .main-header {
+            background-color: #007bff !important;  /* синий */
+        }
+        
+        /* Текст в навбаре */
+        .main-header .navbar-nav .nav-link,
+        .main-header .navbar-brand,
+        .main-header .breadcrumb {
+            color: white !important;
+        }
+        
+        /* Кнопки в навбаре при наведении */
+        .main-header .nav-link:hover {
+            background-color: #218838 !important;
+        }
+        
+        /* Если хочешь убрать тень */
+        .main-header {
+            box-shadow: none !important;
+        }
+    </style>
+{% endblock %}

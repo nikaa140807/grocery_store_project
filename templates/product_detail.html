@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Хлебные крошки -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-light p-3 rounded-3" style="background-color: #f8f9fa !important;">
+        <li class="breadcrumb-item"><a href="/" style="color: #A67C52; text-decoration: none; font-weight: 500;">Главная</a></li>
+        <li class="breadcrumb-item"><a href="/" style="color: #A67C52; text-decoration: none; font-weight: 500;">Категории</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'category_products' product.category.id %}" style="color: #A67C52; text-decoration: none; font-weight: 500;">{{ product.category.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page" style="color: #6c757d; font-weight: 500;">{{ product.name }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <!-- Левая колонка: фото -->
+    <div class="col-md-5 text-center mb-4">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid rounded shadow" style="max-height: 300px;" alt="{{ product.name }}">
+        {% else %}
+            <div class="bg-light p-5 rounded">
+                <i class="fas fa-apple-alt fa-6x text-success"></i>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Правая колонка: информация -->
+    <div class="col-md-7">
+        <h1 class="display-6">{{ product.name }}</h1>
+        <p style="color: #000000;">{{ product.category.name }}</p>
+        
+        <!-- Рейтинг и отзывы (из БД) -->
+        <div class="d-flex align-items-center mb-3" id="productRatingBlock">
+            <span class="text-warning fs-5" id="productStars">
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= avg_rating|default:0 %}★{% else %}☆{% endif %}
+                {% endfor %}
+            </span>
+            <span style="color: #000000;" class="ms-2" id="productRatingText">
+                {{ avg_rating|default:"0"|floatformat:1 }} · {{ reviews_count|default:0 }} оценок · {{ reviews_count|default:0 }} отзывов
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <span class="fs-1 fw-bold" style="color: #A67C52;">{{ product.price }} ₽</span>
+            <span style="color: #000000;" class="ms-2">{{ product.price }}₽/кг</span>
+        </div>
+
+        {% if product.stock > 0 %}
+            <p style="color: #000000;" class="mb-3">
+                <i class="fas fa-check-circle" style="color: #A67C52;"></i> В наличии
+            </p>
+        {% else %}
+            <p class="text-danger mb-3">
+                <i class="fas fa-times-circle"></i> Нет в наличии
+            </p>
+        {% endif %}
+
+        <form method="post" action="{% url 'cart_add' product.id %}" class="mb-4">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn-cart" style="background: transparent; border: 2px solid #A67C52; border-radius: 8px; padding: 12px 30px; font-weight: 600; font-size: 1rem; transition: all 0.3s; color: #5B3E1A;">
+                <i class="fas fa-shopping-cart"></i> Добавить в корзину
+            </button>
+        </form>
+
+        <div class="bg-light p-3 rounded">
+            <p class="mb-2" style="color: #000000;"><i class="fas fa-truck" style="color: #A67C52;"></i> <strong>Доставка:</strong> от 1 часа</p>
+            <p class="mb-0" style="color: #000000;"><i class="fas fa-store" style="color: #A67C52;"></i> <strong>Самовывоз:</strong> сегодня</p>
+        </div>
+    </div>
+</div>
+
+<!-- Вкладки с информацией -->
+<div class="row mt-5">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="productTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab" 
+                        style="background-color: #A67C52; color: white; border: none; font-weight: 600; margin-right: 2px;">
+                    Описание
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="characteristics-tab" data-bs-toggle="tab" data-bs-target="#characteristics" type="button" role="tab"
+                        style="background-color: #A67C52; color: white; border: none; font-weight: 600; margin-right: 2px;">
+                    Характеристики
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="storage-tab" data-bs-toggle="tab" data-bs-target="#storage" type="button" role="tab"
+                        style="background-color: #A67C52; color: white; border: none; font-weight: 600; margin-right: 2px;">
+                    Условия хранения
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="more-tab" data-bs-toggle="tab" data-bs-target="#more" type="button" role="tab"
+                        style="background-color: #A67C52; color: white; border: none; font-weight: 600;">
+                    Дополнительно
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-4 border border-top-0 rounded-bottom" style="background-color: white;">
+            <div class="tab-pane fade show active" id="description" role="tabpanel">
+                <p style="color: #000000;">
+                    {% if product.description %}
+                        {{ product.description }}
+                    {% else %}
+                        {{ product.name }} — свежий и качественный продукт. Идеально подходит для ежедневного употребления.
+                    {% endif %}
+                </p>
+                <p class="mt-3" style="color: #000000;">
+                    Регулярное употребление {{ product.name|lower }} помогает улучшить работу пищеварения, а также способствует укреплению иммунной системы.
+                </p>
+            </div>
+
+            <div class="tab-pane fade" id="characteristics" role="tabpanel">
+                <table class="table table-borderless">
+                      <tr><td style="color: #000000;"><strong>Категория:</strong></td><td style="color: #000000;">{{ product.category.name }}</td></tr>
+                      <tr><td style="color: #000000;"><strong>Цена:</strong></td><td style="color: #000000;">{{ product.price }} ₽ / кг</td></tr>
+                      <tr><td style="color: #000000;"><strong>В наличии:</strong></td><td style="color: #000000;">{{ product.stock }} шт</td></tr>
+                      <tr><td style="color: #000000;"><strong>Страна производства:</strong></td><td style="color: #000000;">Россия</td></tr>
+                      <tr><td style="color: #000000;"><strong>Упаковка:</strong></td><td style="color: #000000;">Пакет / Весовая</td></tr>
+                      <tr><td style="color: #000000;"><strong>Срок годности:</strong></td><td style="color: #000000;">7 дней</td></tr>
+                </table>
+            </div>
+
+            <div class="tab-pane fade" id="storage" role="tabpanel">
+                <p style="color: #000000;">Хранить при температуре от +5 до +20 °C. Беречь от прямых солнечных лучей.</p>
+                <p style="color: #000000;">После вскрытия упаковки хранить в холодильнике не более 3 дней.</p>
+            </div>
+
+            <div class="tab-pane fade" id="more" role="tabpanel">
+                <p style="color: #000000;">✅ Без ГМО</p>
+                <p style="color: #000000;">✅ Подходит для веганов</p>
+                <p style="color: #000000;">✅ Сертифицированный продукт</p>
+                <p style="color: #000000;">✅ Произведено в России</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Кнопка назад -->
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="javascript:history.back()" class="btn-back" style="background: #5B3E1A; color: white; border: none; padding: 10px 24px; border-radius: 40px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s; font-weight: 600;">
+            <i class="fas fa-arrow-left"></i> Вернуться
+        </a>
+    </div>
+</div>
+
+<!-- ОТЗЫВЫ (ИЗ БАЗЫ ДАННЫХ) -->
+<div id="reviewsBlock" style="margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px;">
+    <h3>📖 Отзывы покупателей</h3>
+    <div id="reviewsList" style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; background: #f9f9f9; border-radius: 10px;">
+        {% for review in reviews %}
+        <div style="border-bottom: 1px solid #eee; padding: 12px 0;">
+            <strong>{{ review.user_name }}</strong> 
+            <span style="color: orange;">
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+            </span>
+            <div style="margin-top: 5px;">{{ review.text }}</div>
+            <div style="font-size: 11px; color: #999;">{{ review.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; color: #999; padding: 20px;">⭐ Пока нет отзывов. Будьте первым!</div>
+        {% endfor %}
+    </div>
+
+    <h3>✍️ Оставить отзыв</h3>
+    <form id="reviewForm" style="background: #f9f9f9; padding: 20px; border-radius: 10px;">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Ваше имя:</label><br>
+            <input type="text" id="user_name" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Оценка:</label><br>
+            <select id="rating" style="padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★☆ (4)</option>
+                <option value="3">★★★☆☆ (3)</option>
+                <option value="2">★★☆☆☆ (2)</option>
+                <option value="1">★☆☆☆☆ (1)</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Ваш отзыв:</label><br>
+            <textarea id="text" rows="4" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;"></textarea>
+        </div>
+        <button type="submit" style="background: #A67C52; color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer;">Отправить отзыв</button>
+    </form>
+    <div id="reviewMessage" style="margin-top: 15px;"></div>
+</div>
+
+<style>
+    .btn-cart:hover { background: #A67C52 !important; color: white !important; cursor: pointer; }
+    .btn-back:hover { background: #C6A27A !important; }
+    .nav-tabs .nav-link:hover { background-color: #C6A27A !important; color: white !important; }
+    .fw-bold:hover { color: #C6A27A !important; }
+</style>
+
+<script>
+const productId = {{ product.id }};
+
+document.getElementById('reviewForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const userName = document.getElementById('user_name').value.trim();
+    const rating = document.getElementById('rating').value;
+    const text = document.getElementById('text').value.trim();
+    const msgDiv = document.getElementById('reviewMessage');
+    
+    if (!userName || !text) {
+        msgDiv.style.color = 'red';
+        msgDiv.innerHTML = '❌ Заполните имя и отзыв';
+        return;
+    }
+    
+    const response = await fetch(`/product/${productId}/add_review/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            user_name: userName,
+            rating: parseInt(rating),
+            text: text
+        })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+        msgDiv.style.color = 'green';
+        msgDiv.innerHTML = '✅ Спасибо! Страница обновится...';
+        setTimeout(() => location.reload(), 1500);
+    } else {
+        msgDiv.style.color = 'red';
+        msgDiv.innerHTML = '❌ Ошибка: ' + data.error;
+    }
+});
+</script>
+
+{% endblock %}

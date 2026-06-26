@@ -1,0 +1,310 @@
+/* ===== ЕДИНЫЙ СТИЛЬ TerraFresh ===== */
+:root {
+    --green: #8CB369;
+    --green-light: #A8C99E;
+    --green-soft: #D4E8C5;
+    --yellow: #F4E3A7;
+    --yellow-dark: #E8D48A;
+    --brown: #C6A27A;
+    --brown-dark: #A67C52;
+    --brown-light: #DBC2A5;
+    --bg-light: #FFF9F0;
+    --gray: #4A4A4A;
+    --white: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-light);
+    color: var(--gray);
+}
+
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ===== НАВИГАЦИЯ ===== */
+.navbar {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    box-shadow: 0 4px 20px rgba(140, 179, 105, 0.3);
+    padding: 12px 0;
+}
+
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--brown-dark) !important;
+}
+
+.navbar-brand i {
+    color: var(--yellow-dark);
+    margin-right: 8px;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: var(--brown-dark) !important;
+    padding: 8px 16px !important;
+    border-radius: 30px;
+    transition: all 0.3s;
+}
+
+.nav-link:hover {
+    background: rgba(255,255,255,0.3);
+    color: var(--brown) !important;
+    transform: translateY(-2px);
+}
+
+/* ===== КАРТОЧКИ ===== */
+.card, .dashboard-card, .content-card, .cashier-card {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid var(--green-light);
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.card:hover, .dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(140, 179, 105, 0.15);
+}
+
+.card-header {
+    background: var(--green-soft);
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--green-light);
+    border-radius: 24px 24px 0 0;
+}
+
+.card-header h3, .card-header h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--brown-dark);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header i {
+    color: var(--brown);
+}
+
+.card-body {
+    padding: 20px 24px;
+}
+
+/* ===== КНОПКИ ===== */
+.btn, .btn-success, .btn-primary {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    color: white;
+    border: none;
+    border-radius: 40px;
+    padding: 10px 24px;
+    font-weight: 600;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.btn:hover, .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(140, 179, 105, 0.4);
+    background: linear-gradient(135deg, var(--green-light) 0%, var(--green) 100%);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--green);
+    color: var(--green);
+}
+
+.btn-outline:hover {
+    background: var(--green);
+    color: white;
+}
+
+/* ===== ТАБЛИЦЫ ===== */
+.table, .modern-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th, .modern-table th {
+    text-align: left;
+    padding: 14px 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--brown);
+    background: var(--green-soft);
+    border-bottom: 2px solid var(--green-light);
+}
+
+.table td, .modern-table td {
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    color: var(--gray);
+    border-bottom: 1px solid var(--green-light);
+}
+
+.table tr:hover td, .modern-table tr:hover td {
+    background: var(--green-soft);
+}
+
+/* ===== СТАТИСТИКА (админка) ===== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    border-radius: 24px;
+    padding: 24px;
+    transition: all 0.3s;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.stat-card.orders-today { background: linear-gradient(135deg, #DB6A50, #C45A40); }
+.stat-card.orders-total { background: linear-gradient(135deg, var(--brown), var(--brown-dark)); }
+.stat-card.products { background: linear-gradient(135deg, var(--green), var(--green-light)); }
+.stat-card.users { background: linear-gradient(135deg, var(--yellow-dark), var(--yellow)); }
+
+.stat-card .stat-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: white;
+}
+
+.stat-card .stat-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 12px;
+}
+
+.stat-card .stat-footer {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.85);
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 12px;
+    margin-top: 8px;
+}
+
+/* ===== БЕЙДЖИ СТАТУСОВ ===== */
+.badge {
+    padding: 4px 12px;
+    border-radius: 30px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-new { background: var(--yellow); color: var(--brown-dark); }
+.badge-processing { background: var(--green-soft); color: var(--brown); }
+.badge-delivered { background: var(--green-light); color: var(--brown-dark); }
+.badge-cancelled { background: #F5E0D8; color: #DB6A50; }
+
+/* ===== КАТЕГОРИИ ===== */
+.category-circle {
+    background: var(--green-soft);
+    border: 3px solid var(--green-light);
+}
+
+.category-name {
+    color: var(--brown-dark);
+    font-weight: 600;
+}
+
+/* ===== ПРОДУКТЫ ===== */
+.product-card {
+    border: 1px solid var(--green-light);
+}
+
+.product-price {
+    color: var(--brown);
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+/* ===== ПРИВЕТСТВИЕ ===== */
+.welcome-message {
+    background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
+    color: var(--brown-dark);
+    padding: 15px 25px;
+    border-radius: 50px;
+    margin-bottom: 20px;
+}
+
+.welcome-message i {
+    color: var(--green);
+}
+
+/* ===== ПОДВАЛ ===== */
+footer {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    color: var(--brown-dark);
+    margin-top: 60px;
+    padding: 40px 0 20px;
+}
+
+footer h5 {
+    color: var(--brown-dark);
+    font-weight: 600;
+}
+
+footer a {
+    color: var(--brown-dark);
+}
+
+/* ===== ХЛЕБНЫЕ КРОШКИ ===== */
+.breadcrumb {
+    background: var(--green-soft);
+    padding: 12px 20px;
+    border-radius: 30px;
+}
+
+.breadcrumb a {
+    color: var(--brown);
+}
+
+/* ===== КОРЗИНА ===== */
+.cart-item:hover {
+    background: var(--green-soft);
+}
+
+.cart-total {
+    background: var(--yellow);
+    color: var(--brown-dark);
+}
+
+/* ===== АУТЕНТИФИКАЦИЯ ===== */
+.auth-card {
+    border: 1px solid var(--green-light);
+}
+
+.auth-header {
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    color: white;
+}
+
+.auth-header i {
+    color: var(--yellow);
+}
+
+.auth-footer a {
+    color: var(--brown);
+}

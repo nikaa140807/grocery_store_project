@@ -1,0 +1,430 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .product-card {
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+        cursor: pointer;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(44, 95, 45, 0.15) !important;
+        border-color: #2c5f2d;
+    }
+    
+    .product-card:hover .btn-success {
+        background: linear-gradient(135deg, #1e4a1e 0%, #2c5f2d 100%);
+        transform: scale(1.02);
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #2c5f2d 0%, #3d6b3d 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s;
+        position: relative;
+        z-index: 10;
+    }
+    
+    .btn-success:hover {
+        background: linear-gradient(135deg, #1e4a1e 0%, #2c5f2d 100%);
+    }
+    
+    /* Уведомление о добавлении */
+    .cart-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #2c5f2d 0%, #4a7b4a 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 50px;
+        box-shadow: 0 5px 20px rgba(44, 95, 45, 0.3);
+        z-index: 9999;
+        opacity: 0;
+        transform: translateX(100%);
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+    
+    .cart-notification.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    
+    /* Поиск */
+    .search-box {
+        border-radius: 50px;
+        border: 2px solid #e0e0e0;
+        padding: 12px 20px;
+        transition: all 0.3s;
+    }
+    
+    .search-box:focus {
+        border-color: #2c5f2d;
+        box-shadow: 0 0 0 0.2rem rgba(44, 95, 45, 0.25);
+    }
+    
+    /* Цена */
+    .product-price {
+        color: #2c5f2d;
+        font-weight: 700;
+        font-size: 1.3rem;
+    }
+    
+    /* Стили для карусели */
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-color: #2c5f2d;
+        border-radius: 50%;
+        padding: 20px;
+        background-size: 50%;
+    }
+    
+    .carousel-indicators button {
+        background-color: #2c5f2d !important;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin: 0 5px;
+    }
+    
+    .carousel-indicators .active {
+        background-color: #1e4a1e !important;
+    }
+    
+    .carousel-item img {
+        transition: transform 0.5s ease;
+    }
+    
+    .carousel-item:hover img {
+        transform: scale(1.02);
+    }
+</style>
+
+<!-- Уведомление -->
+<div class="cart-notification" id="cartNotification">
+    <i class="fas fa-check-circle"></i> Товар добавлен в корзину
+</div>
+
+<!-- Поисковая строка -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <form method="GET" action="{% url 'search' %}" class="input-group">
+            <input type="text" 
+                   name="q" 
+                   class="form-control form-control-lg search-box" 
+                   placeholder="Что будем искать?" 
+                   value="{{ request.GET.q }}"
+                   required>
+            <button class="btn btn-success btn-lg px-5" type="submit">
+                <i class="fas fa-search"></i> Найти
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- АКЦИИ И НОВИНКИ (ПРОСТО КАРТИНКИ) -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="mb-3 fw-bold" style="color: #2c5f2d; font-size: 2rem;">Акции и новинки</h3>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12 position-relative">
+        <!-- Контейнер с карточками -->
+        <div class="d-flex overflow-hidden" style="gap: 25px;" id="cardContainer">
+            <!-- Карточка 1 -->
+            <div class="card flex-shrink-0" style="width: 350px; border: none; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                <img src="/media/banners/slide1.jpg" style="height: 200px; width: 100%; object-fit: cover;" alt="Акция 1">
+            </div>
+            
+            <!-- Карточка 2 -->
+            <div class="card flex-shrink-0" style="width: 350px; border: none; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                <img src="/media/banners/slide2.jpg" style="height: 200px; width: 100%; object-fit: cover;" alt="Акция 2">
+            </div>
+            
+            <!-- Карточка 3 -->
+            <div class="card flex-shrink-0" style="width: 350px; border: none; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                <img src="/media/banners/slide3.jpg" style="height: 200px; width: 100%; object-fit: cover;" alt="Акция 3">
+            </div>
+            
+            <!-- Карточка 4 -->
+            <div class="card flex-shrink-0" style="width: 350px; border: none; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                <img src="/media/banners/slide4.jpg" style="height: 200px; width: 100%; object-fit: cover;" alt="Акция 4">
+            </div>
+            
+            <!-- Карточка 5 -->
+            <div class="card flex-shrink-0" style="width: 350px; border: none; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                <img src="/media/banners/slide5.jpg" style="height: 200px; width: 100%; object-fit: cover;" alt="Акция 5">
+            </div>
+        </div>
+        
+        <!-- Стрелки -->
+        <button id="prevBtn" class="btn btn-success position-absolute" style="left: -20px; top: 45%; transform: translateY(-50%); border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="nextBtn" class="btn btn-success position-absolute" style="right: -20px; top: 45%; transform: translateY(-50%); border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <!-- Точки -->
+        <div class="d-flex justify-content-center mt-4" style="gap: 10px;">
+            <span class="dot active" data-index="0" style="width: 12px; height: 12px; border-radius: 50%; background: #2c5f2d; cursor: pointer;"></span>
+            <span class="dot" data-index="1" style="width: 12px; height: 12px; border-radius: 50%; background: #ccc; cursor: pointer;"></span>
+            <span class="dot" data-index="2" style="width: 12px; height: 12px; border-radius: 50%; background: #ccc; cursor: pointer;"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('cardContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dots = document.querySelectorAll('.dot');
+    
+    const cardWidth = 375; // ширина карточки + gap
+    const totalCards = 5;
+    let currentIndex = 0;
+    
+    function updateDots() {
+        dots.forEach((dot, index) => {
+            if (index === currentIndex) {
+                dot.style.background = '#2c5f2d';
+            } else {
+                dot.style.background = '#ccc';
+            }
+        });
+    }
+    
+    nextBtn.addEventListener('click', () => {
+        if (currentIndex < totalCards - 3) {
+            currentIndex++;
+            container.scrollBy({
+                left: cardWidth,
+                behavior: 'smooth'
+            });
+            updateDots();
+        }
+    });
+    
+    prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            container.scrollBy({
+                left: -cardWidth,
+                behavior: 'smooth'
+            });
+            updateDots();
+        }
+    });
+    
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            const diff = index - currentIndex;
+            container.scrollBy({
+                left: diff * cardWidth,
+                behavior: 'smooth'
+            });
+            currentIndex = index;
+            updateDots();
+        });
+    });
+</script>
+
+<style>
+    #cardContainer {
+        scroll-behavior: smooth;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    
+    #cardContainer::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .dot {
+        transition: background 0.3s ease;
+    }
+    
+    .dot:hover {
+        background: #1e4a1e !important;
+    }
+</style>
+
+<!-- КАТЕГОРИИ С КАРТИНКАМИ (НА ВСЮ ШИРИНУ) -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="mb-4 fw-bold" style="color: #2c5f2d; font-size: 2rem;">Категории</h3>
+    </div>
+</div>
+
+<div class="row mb-5 justify-content-center">
+    {% for category in categories %}
+    <div class="col-md-2 col-4 mb-4 d-flex justify-content-center">
+        <a href="{% url 'category_products' category.id %}" class="text-decoration-none" style="width: 100%; max-width: 180px;">
+            <div class="text-center">
+                <div style="width: 100%; aspect-ratio: 1/1; border-radius: 50%; overflow: hidden; margin-bottom: 12px; box-shadow: 0 8px 20px rgba(44, 95, 45, 0.2); transition: all 0.3s ease; border: 3px solid transparent;">
+                    <img src="/media/categories/{{ category.slug }}.jpg" 
+                         onerror="this.onerror=null; this.src=''; this.style.display='none'; this.parentNode.style.background='#f0f8f0'; this.parentNode.innerHTML='<i class=\'fas fa-{{ category.slug }}\' style=\'font-size: 50px; line-height: 180px; color: #2c5f2d;\'></i>';"
+                         style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;"
+                         alt="{{ category.name }}">
+                </div>
+                <span class="fw-bold" style="color: #2c5f2d; font-size: 1.1rem;">{{ category.name }}</span>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .col-md-2 a:hover div:first-child {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(44, 95, 45, 0.3) !important;
+        border-color: #2c5f2d !important;
+    }
+    
+    .col-md-2 a:hover img {
+        transform: scale(1.05);
+    }
+</style>
+
+<!-- Популярные товары -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="mb-3 fw-bold" style="color: #2c5f2d;">Популярные товары</h3>
+    </div>
+</div>
+
+<!-- Товары -->
+<div class="row">
+    {% for product in products %}
+    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card h-100 shadow-sm border-0 product-card">
+            <a href="{% url 'product_detail' product.id %}" class="text-decoration-none text-dark">
+                <div class="text-center pt-3 bg-light">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" style="height: 180px; width: auto; object-fit: contain;" alt="{{ product.name }}">
+                    {% else %}
+                        <i class="fas fa-apple-alt fa-5x text-success py-4"></i>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h5 class="fw-bold mb-1">{{ product.name }}</h5>
+                    <p class="text-muted small mb-2">{{ product.category.name }}</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="text-warning">★ ★ ★ ★ ★</span>
+                        <span class="text-muted ms-2 small">4.9 · 17K</span>
+                    </div>
+                    <h5 class="product-price mb-0">{{ product.price }} ₽</h5>
+                    <small class="text-muted">{{ product.price }}₽/кг</small>
+                </div>
+            </a>
+            <div class="card-footer bg-white border-0 pb-3">
+                <button class="btn btn-success w-100 add-to-cart-btn" data-product-id="{{ product.id }}">
+                    <i class="fas fa-shopping-cart"></i> В корзину
+                </button>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="fas fa-box-open fa-5x text-muted"></i>
+        <h3 class="mt-3">Товаров пока нет</h3>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- CSRF токен для AJAX -->
+<form method="post" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<!-- Скрипт для корзины -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const notification = document.getElementById('cartNotification');
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+    
+    function showNotification() {
+        notification.classList.add('show');
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 2000);
+    }
+    
+    function addToCart(productId) {
+        fetch('/cart/add/' + productId + '/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'quantity=1'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification();
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount) {
+                    cartCount.textContent = data.cart_total;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/cart/add/' + productId + '/';
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = csrftoken;
+            form.appendChild(csrfInput);
+            
+            const quantityInput = document.createElement('input');
+            quantityInput.type = 'hidden';
+            quantityInput.name = 'quantity';
+            quantityInput.value = '1';
+            form.appendChild(quantityInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+    
+    document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const productId = this.dataset.productId;
+            addToCart(productId);
+        });
+    });
+});
+</script>
+{% endblock %}

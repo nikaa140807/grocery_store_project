@@ -1,0 +1,27 @@
+/* ===== СКРЫВАЕМ ЛИШНИЕ РАЗДЕЛЫ В АДМИН-ПАНЕЛИ DJANGO ===== */
+
+/* Скрываем разделы "Аккаунты", "ACCOUNTS", "АККАУНТЫ" */
+.app-accounts,
+.app-auth,
+.app-sites,
+.app-socialaccount,
+.app-account,
+.module:has(caption:contains("Аккаунты")),
+.module:has(caption:contains("ACCOUNTS")),
+.module:has(caption:contains("АККАУНТЫ")),
+.module:has(caption:contains("АККАУНТЫ В СОЦИАЛЬНЫХ СЕТЯХ")),
+.module:has(caption:contains("Адреса электронной почты")) {
+    display: none !important;
+}
+
+/* Скрываем конкретные разделы по названиям */
+div[class*="socialaccount"],
+div[class*="emailaddress"],
+div[class*="allauth"] {
+    display: none !important;
+}
+
+/* Скрываем раздел "АККАУНТЫ" если он есть */
+.app-accounts.module {
+    display: none !important;
+}

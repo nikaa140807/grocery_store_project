@@ -1,0 +1,190 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .stock-form {
+            max-width: 800px;
+            margin: 20px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #495057;
+        }
+        .form-group input {
+            width: 200px;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            border-color: #28a745;
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        .product-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 6px;
+            background: white;
+        }
+        .product-item {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            transition: background 0.2s;
+        }
+        .product-item:hover {
+            background: #f1f3f5;
+        }
+        .product-item label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .product-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .product-name {
+            font-weight: 500;
+            flex: 1;
+        }
+        .product-stock {
+            color: #6c757d;
+            font-size: 13px;
+            background: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+        .product-stock-low {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .submit-row {
+            margin-top: 25px;
+            padding: 15px 0;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .submit-row input {
+            padding: 12px 30px;
+            font-size: 16px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .submit-row input:hover {
+            background: #218838;
+        }
+        .cancel-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .cancel-btn:hover {
+            background: #5a6268;
+        }
+        .help-text {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .select-all {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 4px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div id="content-main">
+        <h1 style="margin-bottom: 25px;">📦 Пополнить склад</h1>
+        
+        <form method="post" class="stock-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>🔢 Количество для добавления:</label>
+                <input type="number" 
+                       name="quantity" 
+                       min="1" 
+                       value="10" 
+                       required>
+                <div class="help-text">Введите, сколько штук добавить к каждому выбранному товару</div>
+            </div>
+            
+            <div class="form-group">
+                <label>✅ Выберите товары:</label>
+                
+                <div class="select-all">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="select-all" style="width: 18px; height: 18px;">
+                        <strong>Выбрать все товары</strong>
+                    </label>
+                </div>
+                
+                <div class="product-list">
+                    {% for product in products %}
+                    <div class="product-item">
+                        <label>
+                            <input type="checkbox" 
+                                   name="products" 
+                                   value="{{ product.id }}"
+                                   class="product-checkbox">
+                            <span class="product-name">{{ product.name }}</span>
+                            <span class="{% if product.stock == 0 %}product-stock-low{% else %}product-stock{% endif %}">
+                                в наличии: {{ product.stock }} шт.
+                            </span>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="submit-row">
+                <input type="submit" value="✅ Пополнить склад">
+                <a href=".." class="cancel-btn">✖ Отмена</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Выбрать все товары
+        document.getElementById('select-all').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.product-checkbox');
+            checkboxes.forEach(cb => cb.checked = this.checked);
+        });
+    </script>
+{% endblock %}

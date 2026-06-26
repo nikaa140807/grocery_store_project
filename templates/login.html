@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h4><i class="fas fa-sign-in-alt"></i> Вход</h4>
+            </div>
+            <div class="auth-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Неправильное имя пользователя или пароль.
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Имя пользователя</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" name="username" class="form-control" required autofocus>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-login w-100">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #A8C99E;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(140, 179, 105, 0.1);
+        margin-top: 30px;
+    }
+    
+    .auth-header {
+        background: linear-gradient(135deg, #8CB369, #A8C99E);
+        padding: 20px 25px;
+        text-align: center;
+    }
+    
+    .auth-header h4 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: white;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .auth-header i {
+        color: #F4E3A7;
+        font-size: 1.3rem;
+    }
+    
+    .auth-body {
+        padding: 30px;
+    }
+    
+    .form-label {
+        font-weight: 500;
+        color: #A67C52;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 0.9rem;
+    }
+    
+    .input-group {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .input-group-text {
+        background: #D4E8C5;
+        border: 1px solid #A8C99E;
+        border-right: none;
+        color: #A67C52;
+        padding: 0 15px;
+    }
+    
+    .form-control {
+        border: 1px solid #A8C99E;
+        border-left: none;
+        padding: 12px 15px;
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus {
+        border-color: #8CB369;
+        box-shadow: none;
+        outline: none;
+    }
+    
+    .input-group:focus-within .input-group-text {
+        border-color: #8CB369;
+        background: #E8F0E0;
+    }
+    
+    .btn-login {
+        background: linear-gradient(135deg, #8CB369, #A8C99E);
+        color: white;
+        border: none;
+        border-radius: 40px;
+        padding: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s;
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(140, 179, 105, 0.3);
+        background: linear-gradient(135deg, #A8C99E, #8CB369);
+    }
+    
+    .alert-danger {
+        background: #F5E0D8;
+        border: none;
+        border-radius: 12px;
+        color: #C45A40;
+        padding: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+    }
+    
+    .auth-footer {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #D4E8C5;
+        color: #A67C52;
+        font-size: 0.9rem;
+    }
+    
+    .auth-footer a {
+        color: #8CB369;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .auth-footer a:hover {
+        color: #A67C52;
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}

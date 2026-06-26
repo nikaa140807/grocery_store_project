@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5">
+            <i class="fas fa-search text-success"></i> 
+            Поиск товаров
+        </h1>
+    </div>
+</div>
+
+<!-- Поисковая строка (повторяем для удобства) -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <form method="GET" action="{% url 'search' %}" class="input-group">
+            <input type="text" 
+                   name="q" 
+                   class="form-control form-control-lg" 
+                   placeholder="Искать товары..." 
+                   value="{{ query }}"
+                   required>
+            <button class="btn btn-success btn-lg" type="submit">
+                <i class="fas fa-search"></i> Найти
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Результаты поиска -->
+<div class="row mb-4">
+    <div class="col-12">
+        {% if query %}
+            <h3>Результаты поиска "{{ query }}":</h3>
+            <p class="text-muted">Найдено товаров: {{ count }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Сортировка -->
+{% if products %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="btn-group" role="group">
+            <a href="?q={{ query }}&sort=price_asc" class="btn btn-outline-success {% if sort == 'price_asc' %}active{% endif %}">
+                <i class="fas fa-arrow-up"></i> Сначала дешёвые
+            </a>
+            <a href="?q={{ query }}&sort=price_desc" class="btn btn-outline-success {% if sort == 'price_desc' %}active{% endif %}">
+                <i class="fas fa-arrow-down"></i> Сначала дорогие
+            </a>
+            <a href="?q={{ query }}&sort=name" class="btn btn-outline-success {% if sort == 'name' %}active{% endif %}">
+                <i class="fas fa-sort-alpha-down"></i> По названию
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Товары -->
+<div class="row">
+    {% for product in products %}
+    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card h-100 shadow-sm border-0 product-card">
+            <a href="{% url 'product_detail' product.id %}" class="text-decoration-none text-dark">
+                <div class="text-center pt-3">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" style="height: 150px; width: auto; object-fit: contain;">
+                    {% else %}
+                        <i class="fas fa-apple-alt fa-4x text-success"></i>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h6 class="fw-bold mb-1">{{ product.price }} ₽</h6>
+                    <p class="mb-1">{{ product.name }}</p>
+                    <p class="text-muted small mb-1">{{ product.category.name }}</p>
+                    <div class="d-flex align-items-center">
+                        <span class="text-warning small">★ ★ ★ ★ ★</span>
+                    </div>
+                </div>
+            </a>
+            <div class="card-footer bg-white border-0 pb-3">
+                <form method="post" action="{% url 'cart_add' product.id %}" onclick="event.stopPropagation();">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-success w-100 py-2">
+                        <i class="fas fa-shopping-cart"></i> В корзину
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+    {% if query %}
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-box-open fa-5x text-muted"></i>
+                <h3 class="mt-3">Ничего не найдено</h3>
+                <p class="text-muted">Попробуйте изменить поисковый запрос</p>
+            </div>
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}
